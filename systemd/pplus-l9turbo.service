@@ -1,0 +1,12 @@
+[Unit]
+Description=P+ Level 9 CPUs only: Turbo + no-lag (live memory, Dolphin)
+
+[Service]
+WorkingDirectory=%h/pp-ai-work/bbot
+ExecStart=/usr/bin/python3 -u %h/pp-ai-work/bbot/l9turbo.py
+Restart=always
+RestartSec=5
+KillSignal=SIGTERM
+
+[Install]
+WantedBy=default.target

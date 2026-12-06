@@ -1,0 +1,9 @@
+__pycache__/
+*.bak*
+logs/
+matches/
+*.log
+lastframes.json
+rex_lastframes.json
+rex_hitframes.json
+rex_recovery.json

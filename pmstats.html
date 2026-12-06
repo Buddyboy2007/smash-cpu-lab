@@ -1,0 +1,158 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Project M Fight Lab</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Russo+One&family=Chakra+Petch:wght@400;600;700&display=swap">
+<style>
+:root{color-scheme:dark;--bg:#0b0220;--card:#10042a;--btn:#220a4d;--line:#4b2f94;--fg:#f4f0ff;--dim:#b7a8e0;--pink:#ff2bd6;--cyan:#21f3ff;--lime:#b6ff2e;--gold:#ffe14a;--red:#ff4d6d;
+ --head:'Russo One',Impact,sans-serif;--body:'Chakra Petch',system-ui,sans-serif}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.45 var(--body)}
+.wrap{max-width:1180px;margin:0 auto;padding:20px 16px 60px;display:flex;flex-direction:column;gap:26px}
+header{display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 18px}
+h1{font:2rem var(--head);margin:0;letter-spacing:.02em;color:var(--gold);text-shadow:0 0 18px #ffe14a55}
+h2{font:1.2rem var(--head);margin:0 0 10px;text-transform:uppercase;letter-spacing:.06em;color:var(--cyan)}
+.dim{color:var(--dim)}.note{color:var(--dim);font-size:.9rem;margin:6px 0 0;max-width:75ch}
+.pill{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);border-radius:999px;padding:2px 10px;font-size:.85rem}
+.pill i{width:8px;height:8px;border-radius:50%;background:var(--dim)}
+.pill.live i{background:var(--lime);box-shadow:0 0 10px var(--lime);animation:pulse 1.2s infinite}
+@keyframes pulse{50%{opacity:.35}}@media (prefers-reduced-motion:reduce){.pill.live i{animation:none}}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+button{font:600 .9rem var(--body);color:var(--fg);background:var(--btn);border:1px solid var(--line);border-radius:6px;padding:6px 12px;cursor:pointer}
+button.on{border-color:var(--gold);color:var(--gold);box-shadow:inset 0 0 0 1px var(--gold)}
+button:focus-visible,th:focus-visible{outline:2px solid var(--cyan);outline-offset:2px}
+/* live match */
+.arena{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px}
+.pc{background:var(--card);border:1px solid var(--line);border-top:4px solid var(--c);border-radius:8px;padding:12px 14px;display:flex;flex-direction:column;gap:4px}
+.pc.out{opacity:.45}
+.pc b{font:1.05rem var(--head)}
+.pct{font:2.6rem var(--head);line-height:1;color:var(--c);font-variant-numeric:tabular-nums}
+.stocks{display:flex;gap:4px}.stocks i{width:12px;height:12px;border-radius:50%;background:var(--c)}.stocks i.lost{background:none;border:1px solid var(--line)}
+.lv{font:700 .72rem var(--body);letter-spacing:.08em;border:1px solid currentColor;border-radius:4px;padding:0 5px;color:var(--dim)}
+.lv.L9{color:var(--gold)}.lv.Human{color:var(--lime)}
+.kv{display:flex;gap:12px;font-size:.85rem;color:var(--dim);font-variant-numeric:tabular-nums}.kv span b{color:var(--fg);font:600 .95rem var(--body)}
+.empty{background:var(--card);border:1px dashed var(--line);border-radius:8px;padding:18px;color:var(--dim)}
+/* tiers */
+.tiers{display:flex;flex-direction:column;gap:4px}
+.tr{display:grid;grid-template-columns:64px 1fr;min-height:52px;background:var(--card);border-radius:6px;overflow:hidden}
+.tr>b{display:grid;place-items:center;font:1.5rem var(--head);color:var(--ink,#0b0220);background:var(--c)}
+.tr>div{display:flex;flex-wrap:wrap;gap:6px;padding:8px;align-items:center}
+.chip{border:1px solid var(--line);border-radius:6px;padding:3px 8px;font-size:.88rem;background:var(--btn);cursor:pointer;color:var(--fg)}
+.chip small{color:var(--dim);margin-left:4px;font-variant-numeric:tabular-nums}
+/* tables */
+.scroll{overflow-x:auto;border:1px solid var(--line);border-radius:8px;background:var(--card)}
+table{border-collapse:collapse;width:100%;font-size:.88rem;font-variant-numeric:tabular-nums}
+th,td{padding:7px 10px;text-align:right;white-space:nowrap;border-bottom:1px solid #ffffff10}
+th{position:sticky;top:0;background:#1a0840;font-weight:700;color:var(--dim);cursor:pointer;user-select:none}
+th.s{color:var(--gold)}
+td:first-child,th:first-child{text-align:left}
+tr.sel td{background:#2a0f5a}
+td.nm{font-weight:700;cursor:pointer}
+.tag{display:inline-block;min-width:2.2em;text-align:center;border-radius:4px;font:700 .78rem var(--body);color:#0b0220;background:var(--c);padding:1px 4px}
+.mu td{text-align:center;min-width:46px}.mu th{text-align:center}
+.mu td.w{color:var(--lime)}.mu td.l{color:var(--red)}.mu td.e{color:var(--gold)}
+.grid2{display:grid;grid-template-columns:1fr;gap:26px}
+@media(min-width:960px){.grid2{grid-template-columns:3fr 2fr}}
+.log{display:flex;flex-direction:column;gap:6px;font-size:.88rem}
+.log div{background:var(--card);border-left:3px solid var(--line);padding:6px 10px;border-radius:4px}
+.log .win{border-left-color:var(--lime)}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header><h1>Project M Fight Lab</h1><span id="st" class="pill"><i></i><span>connecting</span></span>
+<p class="note" style="flex-basis:100%">Every match played in Project+ on this computer is tracked live from the game's memory. Tiers come from an Elo rating over the results; the stats follow the competitive sheets used for Ultimate.</p></header>
+
+<section><h2>Live match</h2><div id="live"></div></section>
+
+<section>
+<div class="row" style="justify-content:space-between"><h2 style="margin:0">Tier list</h2>
+<div class="row" id="filt"></div></div>
+<p class="note" id="filtnote"></p>
+<div class="tiers" id="tiers" style="margin-top:10px"></div>
+</section>
+
+<section><h2>Competitive stats</h2><div class="scroll"><table id="stats"></table></div>
+<p class="note">Per game unless marked. K/D = KOs ÷ falls. Kill % = the opponent's damage when this fighter took their stock; Death % = this fighter's own damage when it lost one. Stock diff = stocks left after a win, minus the winner's stocks left after a loss. Tap a column to sort, a name to open its matchups.</p></section>
+
+<div class="grid2">
+<section><h2 id="muh">Matchups</h2><div class="scroll"><table class="mu" id="mu"></table></div><p class="note" id="munote"></p></section>
+<section><h2>Recent matches</h2><div class="log" id="log"></div></section>
+</div>
+</div>
+<script>
+const $=id=>document.getElementById(id);
+const el=(t,a={},...k)=>{const e=document.createElement(t);for(const x in a)x==='style'?e.setAttribute('style',a[x]):e[x]=a[x];e.append(...k.flat().filter(v=>v!=null&&v!==false));return e};
+const HUES=['#ff2bd6','#21f3ff','#b6ff2e','#ffe14a','#ff9f2e','#b46bff','#ff4d6d','#2ee6a8'];
+const TIERS=[['S+',1650,'#ff2bd6'],['S',1600,'#ff4d8d'],['A',1550,'#ff9f2e'],['B',1500,'#ffe14a'],['C',1450,'#b6ff2e'],['D',1400,'#21f3ff'],['F',-1e9,'#b46bff']];
+const MIN_GAMES=3;
+let M=[],mode='all',sortK='elo',sortD=-1,sel=null;
+const f1=x=>x==null||!isFinite(x)?'—':x.toFixed(1),f2=x=>x==null||!isFinite(x)?'—':x.toFixed(2),pc=x=>x==null||!isFinite(x)?'—':Math.round(x*100)+'%';
+const avg=a=>a.length?a.reduce((s,x)=>s+x,0)/a.length:null;
+
+function games(){return M.filter(m=>m.result==='win'&&(mode==='all'||m.even))}
+/* Elo: each match is every pair of players, the better place wins the pair. K shrinks with the number of opponents. */
+function compute(){
+ const G=games(),S={},E={},mu={};
+ const s=n=>S[n]||(S[n]={n,g:0,w:0,ko:0,fall:0,sd:0,dd:0,dt:0,kp:[],fp:[],sdiff:0,secs:0});
+ for(const m of G){
+  const P=m.players,K=32/Math.max(1,P.length-1);
+  const win=P.find(p=>p.place===1);
+  for(const p of P)for(const n of p.names){const x=s(n);x.g++;x.secs+=m.secs;if(p.place===1)x.w++;
+   const sh=1/p.names.length;x.ko+=p.kos*sh;x.fall+=p.falls*sh;x.sd+=p.sds*sh;x.dd+=p.dd*sh;x.dt+=p.dt*sh;x.kp.push(...p.ko_pct);x.fp.push(...p.fall_pct);
+   x.sdiff+=p.place===1?p.stocks:-(win?win.stocks:0)}
+  const d={};for(const p of P)for(const n of p.names)E[n]=E[n]??1500;
+  for(let i=0;i<P.length;i++)for(let j=i+1;j<P.length;j++){const a=P[i],b=P[j],sa=a.place<b.place?1:a.place>b.place?0:.5;
+   for(const na of a.names)for(const nb of b.names){const ea=1/(1+10**((E[nb]-E[na])/400));d[na]=(d[na]||0)+K*(sa-ea)/a.names.length;d[nb]=(d[nb]||0)-K*(sa-ea)/b.names.length;
+    const k=na+'|'+nb,k2=nb+'|'+na;mu[k]=mu[k]||[0,0];mu[k2]=mu[k2]||[0,0];if(sa===1){mu[k][0]++;mu[k2][1]++}else if(sa===0){mu[k][1]++;mu[k2][0]++}}}
+  for(const n in d)E[n]+=d[n];
+ }
+ const rows=Object.values(S).map(x=>({...x,elo:E[x.n],wr:x.w/x.g,kpg:x.ko/x.g,fpg:x.fall/x.g,kd:x.fall?x.ko/x.fall:x.ko?Infinity:null,sdg:x.sd/x.g,ddg:x.dd/x.g,dtg:x.dt/x.g,akp:avg(x.kp),afp:avg(x.fp),sdf:x.sdiff/x.g,len:x.secs/x.g}));
+ rows.forEach(r=>r.tier=r.g<MIN_GAMES?null:TIERS.find(t=>r.elo>=t[1]));
+ return{rows,mu,G};
+}
+function renderLive(j){
+ const st=$('st'),L=j&&j.live;st.className='pill'+(L?' live':'');st.lastChild.textContent=!j?'tracker offline':L?'match live · '+L.secs+'s':j.status==='no game'?'Project+ not running':'waiting for a match';
+ if(!L){$('live').replaceChildren(el('div',{className:'empty'},j?'No match right now. The next one starts tracking by itself.':'The tracker is not answering on this computer.'));return}
+ $('live').replaceChildren(el('div',{className:'arena'},L.players.map((p,i)=>el('div',{className:'pc'+(p.out?' out':''),style:'--c:'+HUES[i%8]},
+  el('div',{className:'row',style:'justify-content:space-between'},el('b',{},p.name),el('span',{className:'lv '+p.level},p.level)),
+  el('div',{className:'pct'},f1(p.pct)+'%'),
+  el('div',{className:'stocks','aria-label':p.stocks+' of '+p.stocks0+' stocks'},Array.from({length:p.stocks0},(_,k)=>el('i',{className:k<p.stocks?'':'lost'}))),
+  el('div',{className:'kv'},el('span',{},el('b',{},String(p.kos)),' KOs'),el('span',{},el('b',{},String(p.falls)),' falls'),el('span',{},el('b',{},String(Math.round(p.dd))),'% dealt'))))));
+}
+const COLS=[['n','Fighter',r=>el('td',{className:'nm',onclick:()=>{sel=r.n;draw()}},r.n)],['tier','Tier',r=>el('td',{},r.tier?el('span',{className:'tag',style:'--c:'+r.tier[2]},r.tier[0]):el('span',{className:'dim'},'new'))],
+ ['elo','Elo',r=>Math.round(r.elo)],['g','Games',r=>r.g],['wr','Win %',r=>pc(r.wr)],['kpg','KOs',r=>f2(r.kpg)],['fpg','Falls',r=>f2(r.fpg)],['kd','K/D',r=>r.kd===Infinity?'∞':f2(r.kd)],
+ ['sdg','SDs',r=>f2(r.sdg)],['ddg','Dmg dealt',r=>f1(r.ddg)+'%'],['dtg','Dmg taken',r=>f1(r.dtg)+'%'],['akp','Kill %',r=>f1(r.akp)],['afp','Death %',r=>f1(r.afp)],['sdf','Stock diff',r=>(r.sdf>0?'+':'')+f2(r.sdf)],['len','Length',r=>Math.round(r.len)+'s']];
+function draw(){
+ const {rows,mu,G}=compute();
+ $('filt').replaceChildren(...[['all','All games'],['even','Same-level games']].map(([k,t])=>el('button',{className:mode===k?'on':'',onclick:()=>{mode=k;draw()}},t)));
+ const lv=new Set(G.flatMap(m=>m.levels));
+ $('filtnote').textContent=G.length+' finished matches'+(mode==='even'?' where every fighter was the same level':'')+'. '+(lv.has('L9')&&mode==='all'?'Level 9 CPUs run Turbo with no lag, so games they play against lower levels lean their way; "Same-level games" leaves those out. ':'')+'A fighter needs '+MIN_GAMES+' games to get a tier.';
+ $('tiers').replaceChildren(...TIERS.map(([t,,c])=>{const xs=rows.filter(r=>r.tier&&r.tier[0]===t).sort((a,b)=>b.elo-a.elo);
+  return el('div',{className:'tr',style:'--c:'+c},el('b',{},t),el('div',{},xs.length?xs.map(r=>el('span',{className:'chip',onclick:()=>{sel=r.n;draw()}},r.n,el('small',{},Math.round(r.elo)))):el('span',{className:'dim'},'—')))}),
+  rows.some(r=>!r.tier)?el('div',{className:'tr',style:'--c:#4b2f94'},el('b',{},'?'),el('div',{},rows.filter(r=>!r.tier).map(r=>el('span',{className:'chip',onclick:()=>{sel=r.n;draw()}},r.n,el('small',{},r.g+'/'+MIN_GAMES))))):null);
+ rows.sort((a,b)=>{const x=a[sortK],y=b[sortK];if(typeof x==='string')return sortD*(x<y?-1:x>y?1:0);const X=x??-1e9,Y=y??-1e9;return sortD*(X-Y)||b.g-a.g});
+ $('stats').replaceChildren(el('thead',{},el('tr',{},COLS.map(([k,t])=>el('th',{className:sortK===k?'s':'',tabIndex:0,onclick:()=>{sortD=sortK===k?-sortD:(k==='n'?1:-1);sortK=k;draw()},onkeydown:e=>{if(e.key==='Enter')e.target.click()}},t+(sortK===k?(sortD<0?' ▼':' ▲'):''))))),
+  el('tbody',{},rows.map(r=>el('tr',{className:sel===r.n?'sel':''},COLS.map(([k,,f])=>{const v=f(r);return v instanceof Node?v:el('td',{},String(v))})))));
+ if(!rows.length)$('stats').replaceChildren(el('tbody',{},el('tr',{},el('td',{},'No finished matches yet.'))));
+ /* matchup chart: the selected fighter against everyone it has met */
+ const who=sel&&rows.find(r=>r.n===sel)?sel:(rows[0]&&rows[0].n);
+ if(who){const opp=Object.keys(mu).filter(k=>k.startsWith(who+'|')).map(k=>[k.slice(who.length+1),mu[k]]).sort((a,b)=>(b[1][0]-b[1][1])-(a[1][0]-a[1][1]));
+  $('muh').textContent='Matchups · '+who;
+  $('mu').replaceChildren(el('thead',{},el('tr',{},el('th',{},'Opponent'),el('th',{},'W'),el('th',{},'L'),el('th',{},'Win %'))),
+   el('tbody',{},opp.map(([o,[w,l]])=>{const r=w+l?w/(w+l):.5;return el('tr',{},el('td',{className:'nm',onclick:()=>{sel=o;draw()}},o),el('td',{},String(w)),el('td',{},String(l)),el('td',{className:r>.55?'w':r<.45?'l':'e'},pc(r)))})));
+  $('munote').textContent='Head to head, from every match they shared: in a free-for-all the better finish takes the pair.'}
+ else{$('muh').textContent='Matchups';$('mu').replaceChildren();$('munote').textContent=''}
+ $('log').replaceChildren(...M.slice(-12).reverse().map(m=>{const P=[...m.players].sort((a,b)=>a.place-b.place);
+  return el('div',{className:m.result==='win'?'win':''},m.result==='win'?el('b',{},P[0].names.join('/')+' won'):el('b',{className:'dim'},'No contest'),' · ',P.map(p=>p.name+' ('+p.level+(p.place===1&&m.result==='win'?', '+p.stocks+' stock'+(p.stocks===1?'':'s')+' left':'')+')').join(' vs '),el('span',{className:'dim'},' · '+Math.round(m.secs)+'s · '+new Date(m.t).toLocaleString()))}));
+ if(!M.length)$('log').replaceChildren(el('div',{},'Nothing recorded yet.'));
+}
+async function poll(){try{const j=await (await fetch('/live',{cache:'no-store'})).json();renderLive(j)}catch(e){renderLive(null)}}
+let n=-1;
+async function pollMatches(){try{const j=await (await fetch('/matches',{cache:'no-store'})).json();if(j.matches.length!==n){n=j.matches.length;M=j.matches;draw()}}catch(e){}}
+draw();poll();pollMatches();setInterval(poll,500);setInterval(pollMatches,3000);
+</script>
+</body>
+</html>

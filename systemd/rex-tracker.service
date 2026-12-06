@@ -1,0 +1,13 @@
+[Unit]
+Description=Super Smash REX fight tracker: records every REX match to rex-matches.jsonl, serves 127.0.0.1:8778 (read-only memory)
+
+[Service]
+WorkingDirectory=%h/pp-ai-work/bbot
+Environment=BBOT_TARGET=rex
+ExecStart=%h/pp-ai-work/venv/bin/python -u %h/pp-ai-work/bbot/rextracker.py
+Restart=always
+RestartSec=3
+Nice=5
+
+[Install]
+WantedBy=default.target

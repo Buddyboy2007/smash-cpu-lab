@@ -1,0 +1,12 @@
+[Unit]
+Description=P+ live fight tracker: records every Project M match, serves stats on 127.0.0.1:8777 (read-only memory)
+
+[Service]
+WorkingDirectory=%h/pp-ai-work/bbot
+ExecStart=%h/pp-ai-work/venv/bin/python -u %h/pp-ai-work/bbot/pmtracker.py
+Restart=always
+RestartSec=3
+Nice=5
+
+[Install]
+WantedBy=default.target
