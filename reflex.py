@@ -9,6 +9,8 @@ Reflexes, in priority order:
   anti-grab  an opponent's grab is starting next to us: spot-dodge
   recovery   recovery.py: off-stage, flies the CPU back (no air dodge, learned
              jump/up-B reach, randomised timing, aerials only when safe)
+  no air dodge  a Level 9 within 30 units of the edge (or below it, or beyond it) has any shield press
+             stripped, because in the air that is an air dodge and it kills them off stage
   shield     an opponent's attack will reach us: shield ~2 frames before its first
              active hitbox (learned per opponent move from our own shield/hit
              events into rex_hitframes.json; unknown moves shield at once)
@@ -25,6 +27,7 @@ SHIELDSTUN = 0x1d
 DAMAGE = set(range(0x42, 0x4b))
 SDI_FRAMES = 14     # hitlag + the DI frame; after that the AI must be free to recover/tech
 GRAB = 0x34
+LEDGE_S = set(range(0x73, 0x7f))
 def is_attack(s): return 0x24 <= s <= 0x33 or 0x112 <= s <= 0x1ff
 THREAT_X, THREAT_Y = 34.0, 26.0
 GRAB_X, GRAB_Y = 16.0, 10.0
@@ -102,6 +105,10 @@ class Reflex:
         if self.pilot:                       # off-stage: the recovery pilot flies it
             cmd = self.pilot.drive(ms, mx, my, (ox, oy, grounded(e, o['mods'])))
             if cmd: self.out(e, cmd[0], cmd[1], cmd[2], lr); return
+        if self.pilot and not self.off and ms not in LEDGE_S:      # RULE: a Level 9 never air dodges off stage
+            tw = self.pilot.toward_stage(mx, my)                   # (the shield button is the air dodge)
+            if tw is not None and e.u32(self.ai + 0xc) & SHD:
+                self.out(e, 0, tw, 0.0, lr); self.stats['air dodge blocked'] += 1; return
         if ms in DAMAGE: self.give(e); return
         if ms == SHIELDSTUN:
             self.out(e, SHD); return

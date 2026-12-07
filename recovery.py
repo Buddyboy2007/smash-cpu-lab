@@ -95,6 +95,16 @@ class Pilot:
 
     def learned(self): self.stats['recovery learned'] += 1
 
+    def toward_stage(self, mx, my):
+        """None while comfortably over the stage; else the stick x (absolute) that points back at it.
+        Used to veto air dodges anywhere near or beyond the edge, not just on a full recovery trip."""
+        st = self.stage
+        if not (self.air and st.known()): return None
+        side = 1 if mx > st.centre() else -1
+        out_by = (mx - st.edge(side)) * side
+        if out_by > -30 or my < st.floor(side) - 6: return -float(side)
+        return None
+
     # ---- every frame, whoever is in control ----
     def track(self, ms, mx, my, air, hurt):
         r = self.r; prev = self.prev; self.prev = ms
@@ -193,7 +203,7 @@ class Pilot:
         side = 1 if mx > st.centre() else -1
         edge, floor = st.edge(side), st.floor(side)
         out_by = (mx - edge) * side
-        if not (out_by > 1 or (my < floor - 6 and out_by > -15)): return None
+        if not (out_by > -6 or (my < floor - 6 and out_by > -15)): return None   # -6: the lip itself, so nothing air dodges off the edge
         lx, ly = st.ledge(side)
         if not self.trip:
             self.trip = True; self.stats['recovery trips'] += 1
