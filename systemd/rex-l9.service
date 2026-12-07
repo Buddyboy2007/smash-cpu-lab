@@ -1,10 +1,10 @@
 [Unit]
-Description=Super Smash REX: Level 9 CPUs only - Turbo, no-lag, reflexes, recovery pilot, level 127 (live memory)
+Description=Super Smash REX: Level 9 CPUs only - reflexes, recovery pilot, level 127 (live memory)
 
 [Service]
 WorkingDirectory=%h/pp-ai-work/bbot
 Environment=BBOT_TARGET=rex
-ExecStart=/usr/bin/python3 -u %h/pp-ai-work/bbot/rexl9.py --no-react
+ExecStart=/usr/bin/python3 -u %h/pp-ai-work/bbot/rexl9.py --no-react --no-turbo
 Restart=always
 RestartSec=5
 KillSignal=SIGTERM
