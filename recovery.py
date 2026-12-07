@@ -121,6 +121,19 @@ class Pilot:
                     STICK['rel'] = not STICK['rel']; STICK['ok'] = STICK['wrong'] = 0
                     self.stats['stick convention flipped'] += 1; self.learned()
         self.pvx = vx; self.cmd_ax = 0.0
+        # death log: the last 60 frames of (status, x, y), written when this fighter dies mid-trip, so
+        # savable deaths (helpless after a bad up-B, air dodge) can be told from knockback KOs
+        h = self.hist = getattr(self, 'hist', []); h.append((ms, round(mx), round(my)))
+        if len(h) > 60: del h[0]
+        if ms == DEAD and prev != DEAD:
+            path = []
+            for q in h:
+                if not path or path[-1][0] != q[0]: path.append(q)
+            try:
+                with open(TRACE, 'a') as t:
+                    t.write(f"{time.strftime('%H:%M:%S')} {self.kind:#x} DEATH trip={int(self.trip)} path " +
+                            ' '.join(f"{a:#x}@{b},{c}" for a, b, c in path[-14:]) + "\n")
+            except OSError: pass
         if hurt: self.upb_used = False; self.mu = None
         # aerial commitment: how far this kind drops through a whole aerial (some dive or stall)
         if ms == AERIAL and prev != AERIAL: self.ma = [my, my]
